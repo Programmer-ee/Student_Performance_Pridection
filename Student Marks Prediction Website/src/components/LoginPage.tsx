@@ -1,0 +1,131 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Brain, Mail, Lock, AlertCircle } from 'lucide-react';
+import { User } from '../App';
+
+interface LoginPageProps {
+  onLogin: (user: User) => void;
+}
+
+export function LoginPage({ onLogin }: LoginPageProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    // Mock authentication
+    if (email === 'admin@markpredict.ai' && password === 'admin123') {
+      onLogin({
+        id: 'admin-1',
+        name: 'Admin User',
+        email: email,
+        role: 'admin'
+      });
+      navigate('/admin');
+    } else if (email && password) {
+      onLogin({
+        id: 'student-' + Date.now(),
+        name: email.split('@')[0],
+        email: email,
+        role: 'student'
+      });
+      navigate('/student');
+    } else {
+      setError('Please enter valid credentials');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+            <Brain className="w-7 h-7 text-white" />
+          </div>
+          <span className="text-2xl text-gray-800">MarkPredict AI</span>
+        </Link>
+
+        {/* Login Card */}
+        <div className="backdrop-blur-md bg-white/40 border border-white/20 rounded-3xl p-8 shadow-2xl">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl text-gray-900 mb-2">Welcome Back</h1>
+            <p className="text-gray-600">Sign in to your account</p>
+          </div>
+
+          {error && (
+            <div className="mb-6 p-4 rounded-xl bg-red-50/50 border border-red-200/50 flex items-center gap-2 text-red-600">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <p className="text-sm">{error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-sm text-gray-700 mb-2">Email Address</label>
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3 rounded-xl backdrop-blur-md bg-white/50 border border-white/20 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-700 mb-2">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3 rounded-xl backdrop-blur-md bg-white/50 border border-white/20 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:shadow-2xl hover:scale-105 transition-all"
+            >
+              Sign In
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-gray-600">
+              Don't have an account?{' '}
+              <Link to="/register" className="text-purple-600 hover:text-purple-700">
+                Register here
+              </Link>
+            </p>
+          </div>
+
+          {/* Demo Credentials */}
+          <div className="mt-8 p-4 rounded-xl bg-blue-50/50 border border-blue-200/50">
+            <p className="text-sm text-gray-700 mb-2">Demo Credentials:</p>
+            <p className="text-xs text-gray-600">Admin: admin@markpredict.ai / admin123</p>
+            <p className="text-xs text-gray-600">Student: Any email/password</p>
+          </div>
+        </div>
+
+        <div className="text-center mt-6">
+          <Link to="/" className="text-gray-600 hover:text-purple-600 transition-colors">
+            ← Back to Home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
